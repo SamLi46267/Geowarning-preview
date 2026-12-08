@@ -4,7 +4,7 @@ Open **Code → Codespaces → Create codespace on main**. In the **Ports** tab,
 
 On startup, the codespace pulls the latest preview commit. For a codespace that is already running, run `git pull --ff-only` in its terminal and reload the website. Changes are pushed to this preview after a build is tested. `SOURCE_COMMIT` records the corresponding GeoWarning revision.
 
-This repository holds a static build and the collected data packaged with that build. It includes no production workflow, custom domain, or provider credential. The preview copy has visitor analytics disabled, and alert pages may label older packaged data as stale. GitHub Pages is disabled. Codespaces uses your account's included usage or billing settings.
+This repository holds a static build and the collected data packaged with that build. It includes no production workflow, custom domain, or provider credential. The preview copy has visitor analytics disabled, and alert pages may label older packaged data as stale. When GitHub Pages is enabled, the Deploy GeoWarning preview workflow publishes only the static site directory. The Codespaces preview also remains available. Codespaces uses your account's included usage or billing settings.
 
 ## Refresh the preview from the GeoWarning checkout
 
