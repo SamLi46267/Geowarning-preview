@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="查询已覆盖城市的中国气象预警、全球灾害报告和美国天气预警，浏览历史记录与应急指南。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Natural Disaster Alert System">
+  <meta property="og:title" content="Natural Disaster Alert System">
+  <meta property="og:description" content="查询已覆盖城市的中国气象预警、全球灾害报告和美国天气预警，浏览历史记录与应急指南。">
+  <meta property="og:url" content="https://geowarning.cn/">
+  <meta property="og:image" content="https://geowarning.cn/favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Natural Disaster Alert System">
+  <meta name="twitter:description" content="查询已覆盖城市的中国气象预警、全球灾害报告和美国天气预警，浏览历史记录与应急指南。">
+  <link rel="canonical" href="https://geowarning.cn/">
+  <title>Natural Disaster Alert System</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- 更新 js/css 后请同步修改下方 ?v= 版本号，避免浏览器继续使用旧缓存 -->
+  <script>
+    try {
+      if (localStorage.getItem('ndw-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f4f6f2';
+      }
+    } catch (error) { /* Use the default theme when storage is unavailable. */ }
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=20261119disclaimer">
+  <link rel="stylesheet" href="css/interface.css?v=verified-monitoring">
+  <link rel="stylesheet" href="css/theme.css?v=rescue-directory-only">
+</head>
+<body>
+  <canvas id="bgGlobe" class="bg-globe" aria-hidden="true"></canvas>
+
+  <div id="app">
+    <header id="navbar"></header>
+    <div id="connectionNotice" role="status" hidden></div>
+    <dialog id="analyticsPrompt" class="analytics-prompt" aria-labelledby="analyticsPromptTitle" aria-describedby="analyticsPromptDescription"></dialog>
+    <main id="view" tabindex="-1"></main>
+    <footer id="siteFooter" class="site-footer"></footer>
+
+    <!-- 浮层容器 -->
+    <div id="picker"></div>
+    <div id="ui-modal"></div>
+    <div id="ui-toast"></div>
+  </div>
+
+  <!-- 浏览器适配层（wx API → 浏览器能力） -->
+  <script src="js/shim.js?v=8405bc6b909b"></script>
+  <!-- 数据与逻辑层 -->
+  <script src="js/config.js?v=cloudflare-analytics-configured"></script>
+  <script src="js/data.js?v=f1c65ad84392"></script>
+  <script src="js/guide-en.js?v=8e7edbc6baca"></script>
+  <script src="js/guide-locales.js?v=30608c5175c5"></script>
+  <script src="js/cities.js?v=20261114n"></script>
+  <script src="js/districts.js?v=20261114n"></script>
+  <script src="js/china-geo.js?v=20261114n"></script>
+  <script src="js/pinyin-pro.js?v=20261114n"></script>
+  <script src="js/ui-locales.js?v=20261119cards"></script>
+  <script src="js/i18n.js?v=us-contacts"></script>
+  <script src="js/reliability.js?v=local-warning-history"></script>
+  <script src="js/explanations.js?v=settings-check-times"></script>
+  <script src="js/risk.js?v=20261114n"></script>
+  <script src="js/api.js?v=china-coverage-card"></script>
+  <!-- 全息视觉模块 -->
+  <script src="js/globe-land.js?v=20261114n"></script>
+  <script src="js/holo-globe.js?v=a8e85f01fd5e"></script>
+  <script src="js/china-holo.js?v=settings-check-times"></script>
+  <script src="js/charts.js?v=65b92645769a"></script>
+  <script src="js/three.min.js?v=20261114n"></script>
+  <script src="js/games.js?v=d74a8407e403"></script>
+  <!-- 网页主控：共享层 + 路由 + 视图渲染 -->
+  <script src="js/app-core.js?v=database-history"></script>
+  <script src="js/alert-revisions.js?v=84442789bd86"></script>
+  <script src="js/alert-tools.js?v=map-tap-release"></script>
+  <script src="js/ui.js?v=20261114n"></script>
+  <script src="js/icons.js?v=20261114n"></script>
+  <script src="js/views/products.js?v=31763ff68e94"></script>
+  <script src="js/search.js?v=settings-sources"></script>
+  <script src="js/gdacs-status.js?v=e6c388f11e59"></script>
+  <script src="js/global-feeds.js?v=intelligence-snapshots"></script>
+  <script src="js/global.js?v=rescue-directory-only"></script>
+  <script src="js/unit-help.js?v=20261114n"></script>
+  <script src="js/directory-search.js?v=20261114n"></script>
+  <script src="js/disaster-list.js?v=rescue-directory-only"></script>
+  <script src="js/rescue.js?v=rescue-directory-only"></script>
+  <script src="js/source-guide.js?v=settings-sources"></script>
+  <script src="js/live-bulletins.js?v=us-map-groups"></script>
+  <script src="js/monitor-observations.js?v=verified-monitoring"></script>
+  <script src="js/real-time-data.js?v=regional-observations"></script>
+  <script src="js/saved-places.js?v=regional-data"></script>
+  <script src="js/analytics.js?v=analytics-privacy-copy"></script>
+  <script src="js/history-plots.js?v=observed-dates"></script>
+  <script src="js/database-history.js?v=observed-dates"></script>
+  <script src="js/app.js?v=regional-observations"></script>
+  <script src="js/offline.js?v=20261114n"></script>
+</body>
+</html>

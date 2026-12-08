@@ -1,0 +1,683 @@
+/* Historical summaries of published archives. Visitors only read static files. */
+(function (root) {
+  'use strict';
+  const { esc, lang, web } = root.NDCore;
+  const words = {
+    title: ['历史统计', 'Historical analytics', 'Análisis histórico', 'Statistiques historiques', 'Analisi storica'],
+    global: ["全球 · 所有灾害", "Global · All hazards", "Global · Todas las amenazas", "Monde · Tous les aléas", "Globale · Tutti i pericoli"],
+    earthquake: ["地震", "Earthquake", "Sismo", "Séisme", "Terremoto"],
+    time: ["时间", "Time", "Tiempo", "Temps", "Tempo"],
+    severity: ["发布等级", "Alert severity", "Nivel de alerta", "Niveau d’alerte", "Livello di allerta"],
+    magnitude: ["震级", "Magnitude", "Magnitud", "Magnitude", "Magnitudo"],
+    feed: ["数据来源", "Data source", "Fuente de datos", "Source des données", "Fonte dati"],
+    plot: ["自定义图表", "Build a chart", "Crear un gráfico", "Créer un graphique", "Crea un grafico"],
+    axisX: ["横轴", "X axis", "Eje X", "Axe X", "Asse X"],
+    axisY: ["纵轴", "Y axis", "Eje Y", "Axe Y", "Asse Y"],
+    chart: ["图表类型", "Chart type", "Tipo de gráfico", "Type de graphique", "Tipo di grafico"],
+    bar: ["柱形图", "Columns", "Columnas", "Colonnes", "Colonne"],
+    line: ["折线图", "Line", "Línea", "Courbe", "Linea"],
+    heat: ["热力图", "Heatmap", "Mapa de calor", "Carte thermique", "Mappa di calore"],
+    dot: ["点图", "Dots", "Puntos", "Points", "Punti"],
+    heatKey: ["颜色越深代表记录越多", "Stronger color shows more records", "El color más intenso indica más registros", "Une couleur plus intense indique plus de relevés", "Un colore più intenso indica più record"],
+    dotKey: ["点越大代表记录越多", "Larger dots show more records", "Los puntos más grandes indican más registros", "Les gros points indiquent plus de relevés", "I punti più grandi indicano più record"],
+    plotLimit: ["显示记录最多的类别，可用筛选查看其他类别。", "The plot shows the largest groups. Use the filters to view others.", "El gráfico muestra los grupos principales. Usa los filtros para ver los demás.", "Le graphique montre les principaux groupes. Filtrez pour voir les autres.", "Il grafico mostra i gruppi principali. Filtra per vedere gli altri."],
+    drill: ['点击图形标记或数值筛选匹配记录。','Select a mark or chart value to filter the matching records.','Selecciona una marca o valor para filtrar los registros.','Sélectionnez un repère ou une valeur pour filtrer les enregistrements.','Seleziona un simbolo o un valore per filtrare i record.'],
+    plotValues: ["图表数值", "Chart values", "Valores del gráfico", "Valeurs du graphique", "Valori del grafico"],
+    globalNote: ["地震按发生时间统计；GDACS 灾害按最早存档的开始时间统计。地震使用震级，GDACS 使用发布等级。", "Earthquakes use origin time and magnitude. GDACS incidents use the earliest archived start and their reported alert level.", "Los sismos usan hora de origen y magnitud. GDACS usa el inicio archivado y su nivel de alerta.", "Les séismes utilisent l’heure d’origine et la magnitude. GDACS utilise le premier début archivé et son niveau d’alerte.", "I terremoti usano l’ora di origine e la magnitudo. GDACS usa il primo inizio archiviato e il livello di allerta."],
+    overlap: ["地点可重叠。自然区域边界为近似值。", "Locations can overlap. Physical region boundaries are approximate.", "Las ubicaciones pueden solaparse. Los límites naturales son aproximados.", "Les lieux peuvent se recouper. Les limites naturelles sont approximatives.", "Le località possono sovrapporsi. I confini naturali sono approssimativi."],
+    waterUnknown: ['水域名称未确定','Water body unassigned','Masa de agua sin asignar','Plan d’eau non attribué','Corpo idrico non assegnato'],
+    missingArchives: ['部分档案无法加载','Some archives could not be loaded','No se pudieron cargar algunos archivos','Certaines archives sont indisponibles','Alcuni archivi non sono disponibili'],
+    noPlace: ["地点未确认", "Location unassigned", "Ubicación sin asignar", "Lieu non attribué", "Località non assegnata"],
+    blue: ["蓝色", "Blue", "Azul", "Bleu", "Blu"],
+    yellow: ["黄色", "Yellow", "Amarillo", "Jaune", "Giallo"],
+    green: ["绿色", "Green", "Verde", "Vert", "Verde"],
+    orange: ["橙色", "Orange", "Naranja", "Orange", "Arancione"],
+    red: ["红色", "Red", "Rojo", "Rouge", "Rosso"],
+    applyDates: ["应用日期", "Apply dates", "Aplicar fechas", "Appliquer les dates", "Applica date"],
+    resetDates: ["重置日期", "Reset dates", "Restablecer fechas", "Réinitialiser les dates", "Azzera date"],
+    area: ["面积图", "Area", "Área", "Aire", "Area"],
+    compare: ["比较地区", "Compare places", "Comparar lugares", "Comparer les lieux", "Confronta località"],
+    addPlace: ['添加地点','Add place','Añadir lugar','Ajouter un lieu','Aggiungi località'],
+    removePlace: ['移除地点','Remove place','Quitar lugar','Retirer le lieu','Rimuovi località'],
+    compareMetric: ['指标','Metric','Métrica','Indicateur','Metrica'],
+    compareAll: ['全部存档记录','All archived records','Todos los registros archivados','Tous les relevés archivés','Tutti i record archiviati'],
+    compareSelection: ['所选灾害记录','Selected hazard records','Registros de amenazas seleccionadas','Relevés des aléas sélectionnés','Record dei pericoli selezionati'],
+    compareHighlight: ['标记表示该行最高值。破折号表示没有匹配的存档记录。','Highlights mark the largest value in a row. A dash means no matching archived records.','Se destaca el valor mayor de cada fila. Un guion indica que no hay registros coincidentes.','La valeur la plus élevée est mise en évidence. Un tiret indique une absence de relevé correspondant.','È evidenziato il valore maggiore di ogni riga. Un trattino indica che non ci sono record corrispondenti.'],
+    choosePlace: ["选择地点", "Choose a place", "Elige un lugar", "Choisir un lieu", "Scegli una località"],
+    compareBasis: ["共享时间范围。百分比分母为该地点在此时段内的全部存档记录。", "Both places use the same date range. Percentages use all archived records in that range for each place.", "Ambos lugares usan las mismas fechas. Los porcentajes usan todos los registros del lugar en ese periodo.", "Les lieux utilisent les mêmes dates. Les pourcentages portent sur tous les relevés du lieu durant la période.", "Le località usano le stesse date. Le percentuali usano tutti i record della località nel periodo."],
+    compareShared: ["比较使用同一档案和日期范围。", "Compare records from the same archive and date range.", "Compara registros del mismo archivo y periodo.", "Comparez les relevés des mêmes archives et de la même période.", "Confronta i record dello stesso archivio e periodo."],
+    overview: ["概览", "Overview", "Resumen", "Aperçu", "Panoramica"],
+    charts: ["图表", "Charts", "Gráficos", "Graphiques", "Grafici"],
+    analyticsNav: ["分析导航", "Analytics navigation", "Navegación de análisis", "Navigation des analyses", "Navigazione analisi"],
+    monthly: ["月度变化", "Monthly change", "Cambio mensual", "Évolution mensuelle", "Variazione mensile"],
+    monthCurrent: ["本月", "This month", "Este mes", "Ce mois-ci", "Questo mese"],
+    monthPrevious: ["上月同期", "Same days last month", "Mismos días del mes pasado", "Mêmes jours du mois dernier", "Stessi giorni del mese scorso"],
+    monthlyBasis: ["在所选地点和灾害类型中比较两个月等长的完整 UTC 日期内的存档记录。此比较使用独立日期，存档覆盖可能变化。", "Compares archived records for the selected place and hazard over the same number of completed UTC days in each month. This comparison uses its own dates. Archive coverage can vary.", "Compara registros del lugar y tipo seleccionados con el mismo número de días UTC completos en cada mes. La comparación usa sus propias fechas y la cobertura puede variar.", "Compare les relevés du lieu et de l’aléa sélectionnés sur le même nombre de jours UTC complets par mois. La comparaison utilise ses propres dates et la couverture peut varier.", "Confronta i record della località e del pericolo selezionati per lo stesso numero di giorni UTC completi per mese. Il confronto usa date proprie e la copertura può variare."],
+    monthlyUnavailable: ["计算变化需要两段时间均有记录且所选存档均已加载。", "Change requires matching records in both periods and access to all selected archives.", "El cambio requiere registros en ambos periodos y acceso a todos los archivos seleccionados.", "La variation nécessite des relevés dans les deux périodes et l’accès à toutes les archives sélectionnées.", "La variazione richiede record in entrambi i periodi e l’accesso a tutti gli archivi selezionati."],
+    allPlaces: ["所有地点", "All places", "Todos los lugares", "Tous les lieux", "Tutte le località"],
+    coverage: ["来源与覆盖", "Sources and coverage", "Fuentes y cobertura", "Sources et couverture", "Fonti e copertura"],
+    batch: ['查询批次', 'Query period', 'Periodo consultado', 'Période interrogée', 'Periodo interrogato'],
+    currentArchive: ['常规档案', 'Regular archive', 'Archivo habitual', 'Archives courantes', 'Archivio ordinario'],
+    source: ['档案', 'Archive', 'Archivo', 'Archives', 'Archivio'],
+    quake: ['全球地震', 'Global earthquakes', 'Sismos mundiales', 'Séismes mondiaux', 'Terremoti globali'],
+    gdacs: ['全球灾害', 'Global disasters', 'Desastres mundiales', 'Catastrophes mondiales', 'Disastri globali'],
+    china: ['中国预警', 'China warnings', 'Alertas de China', 'Alertes en Chine', 'Allerte in Cina'],
+    us: ['美国预警', 'U.S. alerts', 'Alertas de EE. UU.', 'Alertes aux États-Unis', 'Allerte USA'],
+    measure: ['显示', 'Display', 'Mostrar', 'Affichage', 'Visualizza'],
+    count: ['数量', 'Count', 'Cantidad', 'Nombre', 'Conteggio'],
+    percent: ['百分比', 'Percentage', 'Porcentaje', 'Pourcentage', 'Percentuale'],
+    from: ['从', 'From', 'Desde', 'Du', 'Dal'],
+    to: ['至', 'Through', 'Hasta', 'Au', 'Al'],
+    all: ['全部', 'All', 'Todo', 'Tout', 'Tutto'],
+    type: ['灾害类型', 'Hazard type', 'Tipo de amenaza', 'Type d’aléa', 'Tipo di pericolo'],
+    place: ['国家或地区', 'Country or region', 'País o región', 'Pays ou région', 'Paese o regione'],
+    records: ['匹配记录', 'Matching records', 'Registros coincidentes', 'Enregistrements correspondants', 'Record corrispondenti'],
+    raw: ['存档字段', 'Archived fields', 'Campos archivados', 'Champs archivés', 'Campi archiviati'],
+    basis: ['百分比以匹配记录总数为基数。', 'Percentages use the total number of matching records.', 'El porcentaje se calcula sobre los registros coincidentes.', 'Les pourcentages portent sur les enregistrements correspondants.', 'Le percentuali si riferiscono ai record corrispondenti.'],
+    gap: ['仅显示有匹配记录的日期。采集可能有缺口。','Only dates with matching records appear. Collection may have gaps.','Solo se muestran las fechas con registros coincidentes. Puede haber lagunas.','Seules les dates avec des relevés correspondants apparaissent. La collecte peut avoir des lacunes.','Sono mostrate solo le date con record corrispondenti. La raccolta può avere lacune.'],
+    noData: ['没有匹配的存档记录', 'No matching archived records', 'Sin registros coincidentes', 'Aucun enregistrement correspondant', 'Nessun record corrispondente'],
+    invalid: ['结束日期须晚于或等于开始日期', 'End date must be on or after the start date', 'La fecha final debe ser igual o posterior a la inicial', 'La fin doit suivre ou égaler le début', 'La fine deve essere uguale o successiva all’inizio'],
+    reset: ['重置筛选', 'Reset filters', 'Restablecer filtros', 'Réinitialiser les filtres', 'Azzera filtri'],
+    unknown: ['未提供', 'Unspecified', 'Sin especificar', 'Non précisé', 'Non specificato'],
+    quakeNote: ['地震按发生时间归类。USGS 历史回填为 M2.5+。','Earthquakes are grouped by origin time. USGS backfill covers M2.5 and above.','Sismos agrupados por hora de origen. El histórico USGS usa M2,5 o más.','Séismes regroupés par date d’origine. Le rattrapage USGS couvre M2,5 et plus.','Terremoti raggruppati per ora di origine. Lo storico USGS usa M2,5 e oltre.'],
+    gdacsNote: ['每个 GDACS 事件计一次，按最早存档的开始日期统计。详情含已保存的各期报告。', 'One record per GDACS event, dated by its earliest archived start. Details include the retained episodes.', 'Un registro por evento GDACS, según el primer inicio archivado. El detalle incluye los episodios.', 'Un enregistrement par événement GDACS, selon son premier début archivé. Le détail inclut les épisodes.', 'Un record per evento GDACS, secondo il primo inizio archiviato. Il dettaglio include gli episodi.'],
+    chinaNote: ['按首次采集时间统计各城市的预警版本。两次查询之间可能漏报。地图为监测城市中心。', 'Warning versions per monitored city, dated by first observation. Notices between checks can be missed. Map points represent city centers.', 'Versiones por ciudad según la primera observación. Puede haber avisos entre consultas. Los puntos indican centros urbanos.', 'Versions par ville selon la première observation. Des avis peuvent manquer entre deux relevés. Les points indiquent les centres des villes.', 'Versioni per città secondo la prima osservazione. Alcuni avvisi possono sfuggire tra i controlli. I punti indicano i centri urbani.'],
+    usNote: ['按发布时间统计实际 NWS 消息，包括更新和撤销。多州消息可出现在多个州。历史来自保存的快照及最近七天接口。', 'Actual NWS messages by issue time, including updates and cancellations. A message can cover several states. History comes from retained snapshots and the seven-day API.', 'Mensajes reales del NWS por emisión, incluidas actualizaciones y cancelaciones. Un aviso puede cubrir varios estados. Fuentes: instantáneas y API de siete días.', 'Messages réels du NWS par date d’émission, mises à jour et annulations incluses. Un avis peut couvrir plusieurs États. Sources : instantanés et API sur sept jours.', 'Messaggi effettivi NWS per emissione, inclusi aggiornamenti e annullamenti. Un avviso può coprire più stati. Fonti: istantanee e API di sette giorni.'],
+    archiveRange: ['存档记录日期', 'Archived record dates', 'Fechas archivadas', 'Dates archivées', 'Date archiviate'],
+    windows: ['已完成 NWS 查询的时段', 'Completed NWS query windows', 'Intervalos consultados del NWS', 'Périodes interrogées du NWS', 'Intervalli interrogati NWS'],
+    more: ['下一页', 'Next', 'Siguiente', 'Suivant', 'Avanti'],
+    prev: ['上一页', 'Previous', 'Anterior', 'Précédent', 'Indietro']
+  };
+  function text(key) { return words[key][Math.max(0, ['zh','en','es','fr','it'].indexOf(lang()))]; }
+  const archives = ['global', 'quake', 'gdacs', 'china', 'us'];
+  const filenames = { quake: 'global-quakes-history', gdacs: 'gdacs-disaster-history', china: 'china-warning-history', us: 'nws-history/index' };
+  const sourceNames = { global: 'USGS / APIZERO · GDACS', quake: 'USGS / APIZERO', gdacs: 'GDACS', china: 'WeatherCN', us: 'NWS' };
+  const dateKey = time => new Date(time).toISOString().slice(0, 10);
+  const json = async path => {
+    const response = await fetch(path, {cache: 'no-cache'});
+    if (!response.ok) throw Error('Archive unavailable');
+    return response.json();
+  };
+  const archiveFile = name => json('public-data/' + name + '.json');
+  const format = n => n.toLocaleString(lang());
+  function point(coords) {
+    return Array.isArray(coords) && coords.length >= 2 && coords.slice(0, 2).every(Number.isFinite) &&
+      Math.abs(coords[0]) <= 180 && Math.abs(coords[1]) <= 90 ? coords.slice(0, 2) : null;
+  }
+  function cell(coords) {
+    const [lon, lat] = coords;
+    const west = Math.min(170, Math.floor(lon / 10) * 10);
+    const south = Math.min(80, Math.floor(lat / 10) * 10);
+    return [west, south];
+  }
+  function polygons(feature) {
+    const g = feature.geometry;
+    const parts = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+    return parts.filter(rings=>rings[0]?.length>=4);
+  }
+  function insideRing(x,y,ring) {
+    let inside = false;
+    for (let i=0,j=ring.length-1; i<ring.length; j=i++) {
+      const [a,b] = ring[i], [c,d] = ring[j];
+      if ((b>y)!==(d>y) && x < a+(c-a)*(y-b)/(d-b)) inside = !inside;
+    }
+    return inside;
+  }
+  function locationIndex(world, regions, waters) {
+    const display = new Intl.DisplayNames([lang()],{type:'region'});
+    const country = (code, name) => /^[A-Z]{2}$/.test(code || '') ? display.of(code) || name : name;
+    const countries = new Map((world?.features || []).map(({properties:p})=>[p.name.toLowerCase(),country(p.iso2,p.name)]));
+    function shapes(features, name) {
+      return features.flatMap(f => polygons(f).map(rings => {
+        const bounds = [180,90,-180,-90];
+        for (const [x,y] of rings[0]) {
+          bounds[0]=Math.min(bounds[0],x); bounds[1]=Math.min(bounds[1],y);
+          bounds[2]=Math.max(bounds[2],x); bounds[3]=Math.max(bounds[3],y);
+        }
+        return {name:name(f.properties),rings,bounds, ocean:f.properties.featurecla === 'ocean'};
+      }));
+    }
+    const land = shapes(world?.features || [], p=>country(p.iso2,p.name));
+    const areas = shapes(regions?.features || [], p=>p['NAME_'+ lang().toUpperCase()] || p.NAME_EN);
+    const marine = shapes(waters?.features || [], p=>p['name_'+lang()] || p.name_en || p.name)
+      .sort((a,b)=>Number(a.ocean)-Number(b.ocean) || size(a.bounds)-size(b.bounds));
+    function size([west,south,east,north]) { return (east-west)*(north-south); }
+    function contains({bounds:[west,south,east,north],rings},[x,y]) {
+      return x>=west && x<=east && y>=south && y<=north &&
+        insideRing(x,y,rings[0]) && !rings.slice(1).some(ring=>insideRing(x,y,ring));
+    }
+    return {
+      reported: (name,iso2) => country(iso2,countries.get(name.toLowerCase()) || name),
+      places: (xy,reported = []) => {
+        if (!xy) return reported.length ? [...new Set(reported)] : [text('noPlace')];
+        const primary = reported.length ? reported : [
+          land.find(shape=>contains(shape,xy))?.name || marine.find(shape=>contains(shape,xy))?.name ||
+          text(world && waters ? 'waterUnknown' : 'noPlace')
+        ];
+        return [...new Set([...primary, ...areas.filter(a=>contains(a,xy)).map(a=>a.name)])];
+      }
+    };
+  }
+  const levels = ['red','orange','yellow','blue','green','extreme','severe','moderate','minor'];
+  function severity(value) {
+    const key = String(value || '').toLowerCase();
+    return levels.includes(key) ? key : 'unknown';
+  }
+  function normalize(key, data, geoIndex) {
+    const unknown = text('unknown');
+    if (key === 'quake') return root.GdacsStatus.uniqueCatalogRows(data.rows).filter(r => root.GdacsStatus.isEarthquakeType(r[6])).map(r => {
+      const xy = point([r[1], r[2]]);
+      const m = r[4];
+      const type = !Number.isFinite(m) ? unknown : m < 3 ? 'M < 3' : m >= 7 ? 'M ≥ 7' : Math.floor(m) + ' ≤ M < ' + (Math.floor(m) + 1);
+      return {time:r[0], type:text('earthquake'), magnitude:type, severity:'unknown', feed:'quake', places:geoIndex.places(xy), xy, title:r[5], detail:{id:r[7], originTime:new Date(r[0]).toISOString(), place:r[5], eventType:r[6], magnitude:m, depthKm:r[3], longitude:r[1], latitude:r[2]}};
+    });
+    if (key === 'gdacs') {
+      const events = new Map();
+      for (const f of data.features) {
+        const p = f.properties;
+        if (!p?.eventtype || !p.eventid) continue;
+        const id = p.eventtype + ':' + p.eventid;
+        if (!events.has(id)) events.set(id, []);
+        events.get(id).push(f);
+      }
+      return Array.from(events.values(), episodes => {
+        episodes.sort((a,b) => root.GdacsStatus.reportTime(b.properties) - root.GdacsStatus.reportTime(a.properties));
+        const f = episodes[0], p = f.properties;
+        const starts = episodes.map(e => root.GdacsStatus.time(e.properties.fromdate)).filter(Number.isFinite);
+        const countries = episodes.flatMap(({properties:e}) => {
+          if (e.affectedcountries?.length) return e.affectedcountries.filter(c=>c.countryname)
+            .map(c=>geoIndex.reported(c.countryname,c.iso2));
+          return String(e.country || '').split(/[,;]/).map(country=>country.trim()).filter(Boolean)
+            .map(country=>geoIndex.reported(country));
+        });
+        const xy = point(f.geometry?.coordinates);
+        return {time:starts.length ? Math.min(...starts) : null, type:root.NDGlobal.typeLabel(p.eventtype),
+          severity:severity(p.alertlevel), magnitude:unknown, feed:'gdacs', places:geoIndex.places(xy,countries),
+          xy, title:p.name, detail:episodes.map(e => e.properties)};
+      });
+    }
+    if (key === 'china') {
+      const cities = __require('cities'), districts = __require('districts'), i18n = __require('i18n');
+      const byRoute = new Map();
+      for (const province of cities.PROVINCES) for (const city of cities.getCitiesOfProvince(province.name)) {
+        if (city.key) byRoute.set('/alerts/v1/' + city.key + '.json', {...city,province:province.name});
+      }
+      return data.records.map(r => {
+        const city = byRoute.get(r.route), geo = city && districts.getCityGeo(city.adcode);
+        const a = r.alert, label = a.Description || {};
+        return {time:r.firstSeen, type:i18n.disasterName(a.Type || unknown, lang()), severity:severity(a.AlarmLevel), magnitude:unknown, feed:'china', places:[city ? i18n.placeName(city.province, lang()) : text('noPlace')], xy:geo && point([geo.lng, geo.lat]), title:(lang() === 'zh' ? label.Localized : label.English) || label.Localized || a.Type, detail:r};
+      });
+    }
+    return data.map(([id, sent, event, level, states, kind]) => ({
+      time:Date.parse(sent), type:event || unknown, severity:severity(level), magnitude:unknown, feed:'us', places:states.length ? states : [text('noPlace')], title:[event, level, kind].filter(Boolean).join(' · '), id
+    }));
+  }
+
+  function bins(rows, getKeys) {
+    const groups = new Map();
+    for (const row of rows) for (const k of getKeys(row)) groups.set(k, (groups.get(k) || 0) + 1);
+    return groups;
+  }
+  let chartObserver;
+  function unmount() {
+    chartObserver?.disconnect();
+    chartObserver = null;
+  }
+
+  function mount(host) {
+    unmount();
+    const observer = root.IntersectionObserver && new root.IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (!target.isConnected) observer.unobserve(target);
+        else if (isIntersecting) {
+          target.classList.replace('hist-chart-pending', 'chart-reveal');
+          observer.unobserve(target);
+        }
+      }
+    });
+    chartObserver = observer;
+    function watchChart(chart) {
+      if (!observer || !chart || observer !== chartObserver) return;
+      chart.classList.add('hist-chart-pending');
+      observer.observe(chart);
+    }
+
+    let source = 'global', mode = 'count', rows = [], windows = [], map, page = 0, revision = 0;
+    let batch = '', archivedMonths = [];
+    let missingSources = [], dates = [], from = '', to = '', category = '', location = '';
+    const labels = key => source === 'us' && root.NDLiveBulletins.areas[key] || key;
+    const plots = root.NDHistoryPlots;
+    let plotX = 'time', plotY = 'value', plotType = 'line', selection, selectionLabel = '';
+    let view = 'overview';
+    let compareType = 'line', compareMode = 'count';
+    const sides = [{place:'',type:''},{place:'',type:''}];
+    const maxPlaces = 4;
+    const draft = {from:'',to:''};
+    const dimensions = () => ['type','place','feed',...(source === 'quake' ? [] : ['severity']),
+      ...(['global','quake'].includes(source) ? ['magnitude'] : [])];
+    function plotLabel(axis,key) {
+      if (axis === 'axis') return text(key);
+      if (axis === 'place') return labels(key);
+      if (axis === 'feed') return sourceNames[key];
+      if (axis === 'severity') {
+        if (key === 'unknown') return text('unknown');
+        return ['extreme','severe','moderate','minor'].includes(key) ? root.NDLiveBulletins.severityLabel(key,lang()) : text(key);
+      }
+      return key;
+    }
+    const cachedDays = new Map();
+    function options(items, selected, label = k => k) {
+      return items.map(k => '<option value="' + esc(k) + '"' + (k === selected ? ' selected' : '') + '>' + esc(label(k)) + '</option>').join('');
+    }
+    function select(id, title, body) {
+      return '<label>' + esc(title) + '<select data-filter="' + id + '">' + body + '</select></label>';
+    }
+    function choice(id, title, keys, current, label) {
+      return select(id, title, '<option value="">' + text('all') + '</option>' + options([...keys].sort(), current, label));
+    }
+    function controls() {
+      return '<div class="hist-controls">' +
+        select('source', text('source'), options(archives, source, text)) +
+        (archivedMonths.length ? select('batch', text('batch'), '<option value="">' + text('currentArchive') + '</option>' + options(archivedMonths,batch)) : '') +
+        choice('type',text('type'), bins(rows, r => [r.type]).keys(), category) +
+        choice('place',text('place'), bins(rows, r => r.places).keys(), location, labels) +
+        (selection ? '<button data-hist="clear-plot">' + esc(selectionLabel) + ' ×</button>' : '') +
+        '<button type="button" data-hist="reset">' + text('reset') + '</button></div>' +
+        '<div class="hist-controls hist-dates">' +
+        ['from','to'].map(k=>'<label>' + text(k) + ' (UTC)<input type="date" data-filter="' + k +
+          '" value="' + esc(draft[k]) + '"></label>').join('') +
+        '<button type="button" data-hist="apply-dates">' + text('applyDates') + '</button>' +
+        '<button type="button" data-hist="reset-dates">' + text('resetDates') + '</button></div>';
+    }
+    function applyDates() {
+      for (const input of host.querySelectorAll('input[type="date"][data-filter]')) draft[input.dataset.filter] = input.value;
+      ({from,to} = draft);
+    }
+    function clearDates() {
+      draft.from = from = '';
+      draft.to = to = '';
+    }
+    function radioGroup(id,title,items,current,label=text) {
+      return '<fieldset class="hist-choice"><legend>' + esc(title) + '</legend><div>' + items.map(key=>
+        '<label><input type="radio" name="hist-' + id + '" data-filter="' + id + '" value="' + esc(key) + '"' +
+        (key===current ? ' checked' : '') + '><span>' + esc(label(key)) + '</span></label>').join('') + '</div></fieldset>';
+    }
+    function display(n, total, digits = 2) {
+      return mode === 'percent' ? (n / total).toLocaleString(lang(), {style:'percent', maximumFractionDigits:digits}) : format(n);
+    }
+    function plotEditor(filtered, start, end, valid) {
+      const available = dimensions();
+      if (!['time',...available].includes(plotX)) plotX = 'type';
+      const allowedY = ['value',...available.filter(axis=>axis!==plotX)];
+      if (!allowedY.includes(plotY)) plotY = 'value';
+      const kinds = plots.formats(plotX,plotY);
+      if (!kinds.includes(plotType)) plotType = kinds[0];
+      return radioGroup('x',text('axisX'),['time',...available],plotX) +
+        radioGroup('y',text('axisY'),allowedY,plotY,k=>k==='value' ? text(mode) : text(k)) +
+        radioGroup('chart',text('chart'),kinds,plotType) +
+        '<div class="hist-controls hist-builder-actions">' +
+        select('mode',text('measure'),options(['count','percent'],mode,text)) + '</div>' +
+        (valid ? plots.draw({rows:filtered,x:plotX,y:plotY,kind:plotType,start,end,label:plotLabel,
+          measure:text(mode),display,word:text}) + (filtered.length ? '<p>' + text('drill') + (mode==='percent' ? ' ' + text('basis') : '') + '</p>' : '') : '');
+    }
+    function compareEditor(start,end,valid) {
+      const places = [...bins(rows,r=>r.places).keys()].sort((a,b)=>labels(a).localeCompare(labels(b),lang()));
+      const otherPlaces = places.length > sides.filter(side=>side.place).length;
+      const canAdd = sides.length < maxPlaces && otherPlaces && sides.every(side=>side.place);
+      const columns = sides.map(({place,type},i)=>{
+        const names = places.filter(p=>!sides.some((side,j)=>j!==i && side.place===p));
+        const hazards = place ? [...bins(rows.filter(r=>r.places.includes(place)),r=>[r.type]).keys()] : [];
+        const scope = place && valid ? rows.filter(r=>r.day && dateMatches(r) && r.places.includes(place)) : [];
+        return {
+          place,type,scope,counts:bins(scope,r=>[r.type]),matching: scope.filter(r=>!type || r.type===type),
+          header: '<th scope="col"><div class="hist-compare-side">' +
+            select('place-'+i,text('place') + ' ' + (i+1),'<option value="">' + text('choosePlace') + '</option>' + options(names,place,labels)) +
+            (place ? choice('hazard-'+i,text('type'),hazards,type) : '') +
+            (sides.length>2 ? '<button type="button" data-hist="remove-place" value="' + i + '">' + text('removePlace') + '</button>' : '') +
+            '</div></th>'
+        };
+      });
+      const showHighlights = columns.filter(c=>c.scope.length).length > 1;
+      const comparable = columns.filter(c=>c.place).every((c,_,a)=>c.type===a[0].type);
+      const hazardTypes = [...new Set(columns.flatMap(c=>[...c.counts.keys()]))].sort((a,b)=>a.localeCompare(b,lang()));
+      const share = (n,total) => compareMode==='percent' ? n/total : n;
+      function metric(label, getCount, highlight=true, rowClass='') {
+        const counts = columns.map(getCount);
+        const sizes = counts.map((n,i)=>n ? share(n,columns[i].scope.length) : null);
+        const max = Math.max(0,...sizes.filter(Number.isFinite));
+        return '<tr class="' + rowClass + '"><th scope="row">' + esc(label) + '</th>' + counts.map((n,i)=>{
+          const marked = showHighlights && highlight && max>0 && sizes[i]===max &&
+            sizes.some(v=>v!==null && v<max);
+          const value = n ? compareMode==='percent' ?
+            sizes[i].toLocaleString(lang(),{style:'percent',maximumFractionDigits:3}) : format(n) : '—';
+          return '<td>' + (marked ? '<strong class="hist-compare-highlight">' + esc(value) + '</strong>' :
+            rowClass ? '<strong>' + esc(value) + '</strong>' : esc(value)) + '</td>';
+        }).join('') + '</tr>';
+      }
+      const series = columns.filter(c=>c.place).map(c=>({name:[labels(c.place),c.type || text('all')].join(' · '),
+        scope:c.scope.length,matching:c.matching}));
+      const values = valid && series.length ? metric(text('compareAll'),c=>c.scope.length) +
+        metric(text('compareSelection'),c=>c.matching.length,comparable,'hist-compare-selected') +
+        hazardTypes.map(type=>metric(type,c=>c.counts.get(type))).join('') : '';
+      return '<p>' + text(compareMode==='percent' ? 'compareBasis' : 'compareShared') + '</p>' +
+        '<div class="hist-controls hist-builder-actions">' +
+        select('compare-mode',text('measure'),options(['count','percent'],compareMode,text)) +
+        (canAdd ? '<button type="button" data-hist="add-place">+ ' + text('addPlace') + '</button>' : '') + '</div>' +
+        '<div class="hist-compare-table" tabindex="0" role="region" aria-label="' + esc(text('compare')) + '"><table><thead><tr><th scope="col">' +
+        text('compareMetric') + '</th>' + columns.map(c=>c.header).join('') + '</tr></thead><tbody>' + values + '</tbody></table></div>' +
+        (values ? '<p>' + text('compareHighlight') + '</p>' : '') +
+        (valid && series.some(c=>c.matching.length) ? radioGroup('compare-chart',text('chart'),['line','area','bar'],compareType) +
+          plots.comparison(series,{start,end,kind:compareType,mode:compareMode,word:text,lang:lang()}) : '');
+    }
+    function navigation() {
+      return '<nav class="hist-tabs" aria-label="' + text('analyticsNav') + '">' + [
+        ['overview','overview','overview'],['plot','charts','chart'],['compare','compare','compare'],
+        ['places','place','place'],['records','records','records']
+      ].map(([key,label,icon])=>{
+        const section = key==='places' || key==='records';
+        return '<button type="button" data-hist="' + (section ? 'jump' : 'view') + '" value="' + key +
+          '"' + (section ? '' : ' aria-pressed="' + (view===key) + '"') + '>' +
+          '<span aria-hidden="true" class="hist-nav-icon hist-icon-' + icon + '"></span>' + text(label) + '</button>';
+      }).join('') + '</nav>';
+    }
+    function overview(filtered) {
+      const monthlyRows = rows.filter(r=>(!category || r.type===category) && (!location || r.places.includes(location)));
+      const months = plots.monthlyChange(monthlyRows);
+      const scope = [location ? labels(location) : text('allPlaces'),category,text(source)].filter(Boolean).join(' · ');
+      const signs = new Intl.NumberFormat(lang(),{signDisplay:'exceptZero'});
+      const relative = new Intl.NumberFormat(lang(),{signDisplay:'exceptZero',style:'percent',maximumFractionDigits:1});
+      const canCompare = months.change !== null && missingSources.length===0;
+      const direction = !canCompare || months.change===0 ? 'even' : months.change>0 ? 'up' : 'down';
+      const peak = Math.max(1,months.current.count,months.previous.count);
+      const monthCard = (key,period) => '<article><span>' + text(key) + '</span><strong>' +
+        (period.count ? format(period.count) : '—') + '</strong><small>' + esc(period.first && period.last ?
+          period.first + ' – ' + period.last + ' UTC' : '—') + '</small>' +
+        (period.count ? '<span class="hist-month-meter" aria-hidden="true"><i style="width:' +
+          (100*period.count/peak) + '%"></i></span>' : '') + '</article>';
+      const kinds = [...bins(filtered,r=>[r.type])].sort((a,b)=>b[1]-a[1]).slice(0,8);
+      const max = kinds[0]?.[1] || 1;
+      return '<div class="hist-overview"><section class="hist-monthly"><header><div><h3>' + text('monthly') +
+        '</h3><p>' + esc(scope) + '</p></div><span class="hist-delta hist-delta-' + direction + '" aria-label="' + text('monthly') + '">' +
+        (canCompare ? esc(signs.format(months.change) + ' · ' + relative.format(months.change/months.previous.count)) : '—') +
+        '</span></header><div class="hist-month-cards">' + monthCard('monthPrevious',months.previous) +
+        monthCard('monthCurrent',months.current) + '</div><p class="hist-caption">' +
+        text('monthlyBasis') + (canCompare ? '' : ' ' + text('monthlyUnavailable')) + '</p></section>' +
+        '<section class="hist-hazard-overview"><header><h3>' + text('type') + '</h3><strong aria-label="' + text('records') + '">' +
+        format(filtered.length) + '</strong></header>' + (kinds.length ? '<div class="hist-bars">' + kinds.map(([type,n])=>
+          '<button type="button" data-hist="hazard" value="' + esc(type) + '" aria-pressed="' + (type===category) + '"><span>' + esc(type) + '</span><b>' + format(n) +
+          '</b><i aria-hidden="true" style="width:' + (100*n/max) + '%;background:' + plots.color(type,'type') +
+          '"></i></button>').join('') + '</div>' : '<p>' + text('noData') + '</p>') + '</section></div>';
+    }
+    function analysisPanel(filtered,start,end,valid) {
+      return '<section class="hist-builder hist-view-' + view + '">' + (view==='overview' ? overview(filtered) :
+        view==='plot' ? plotEditor(filtered,start,end,valid) : compareEditor(start,end,valid)) + '</section>';
+    }
+    function locationBars(entries,total) {
+      const max = Math.max(1,...entries.map(([,n])=>n));
+      return '<section><h3>' + text('place') + '</h3><div class="hist-bars">' + entries.map(([key,n]) =>
+        '<button data-hist="place" value="' + esc(key) + '"><span>' + esc(labels(key)) + '</span><b>' +
+        display(n,total) + '</b><i aria-hidden="true" style="width:' + (100*n/(mode === 'percent' ? total : max)) +
+        '%;background:' + plots.color(key,'place') + '"></i></button>').join('') + '</div></section>';
+    }
+    function geoMap(filtered) {
+      if (!map || !filtered.length) return '';
+      const groups = bins(filtered, r => r.places);
+      let shapes = '', viewBox;
+      if (source === 'us') {
+        viewBox = map.viewBox.join(' ');
+        for (const [code, name] of Object.entries(root.NDLiveBulletins.areas)) {
+          if (!map.states[name]) continue;
+          const n = groups.get(code);
+          shapes += '<path d="' + esc(map.states[name][0]) + '"' + (n ? ' class="hist-state" data-place="' + code + '" style="fill:' + plots.color(code,'place') + ';fill-opacity:' +
+            (.35 + .65 * Math.sqrt(n/filtered.length)) + '"' : '') + '><title>' + esc(name + (n ? ' · ' + display(n,filtered.length) : '')) + '</title></path>';
+        }
+      } else {
+        viewBox = source === 'china' ? '70 -56 67 42' : '-180 -85 360 155';
+        shapes = map;
+        const markers = new Map();
+        for (const r of filtered) {
+          if (!r.xy) continue;
+          let [x,y] = r.xy;
+          if (['global','quake','gdacs'].includes(source)) {
+            const [w,s] = cell(r.xy);
+            x = w + 5; y = s + 5;
+          }
+          const place = r.places.includes(location) ? location : r.places[0];
+          const k = [x,y,place].join('|');
+          if (!markers.has(k)) markers.set(k,{x,y,place,n:0});
+          markers.get(k).n++;
+        }
+        for (const m of markers.values()) {
+          const radius = (source === 'china' ? .35 : .8) + Math.sqrt(m.n / filtered.length) * (source === 'china' ? 3 : 6);
+          shapes += '<circle data-place="' + esc(m.place) + '" cx="' + m.x + '" cy="' + -m.y + '" r="' + radius + '" style="fill:' + plots.color(m.place,'place') + '"><title>' +
+            esc(m.place + ' · ' + display(m.n,filtered.length)) + '</title></circle>';
+        }
+      }
+      return '<svg class="hist-map" viewBox="' + viewBox + '" role="img" aria-label="' + esc(text('place')) + '">' + shapes + '</svg>';
+    }
+    function dateMatches(r) {
+      return (!from || r.day && r.day >= from) && (!to || r.day && r.day <= to);
+    }
+    function matches(r) {
+      return dateMatches(r) && (!category || category === r.type) && (!location || r.places.includes(location)) &&
+        (!selection || (plots.keysFor(r,selection.x,selection.precision).includes(selection.a) &&
+          (selection.y === 'value' || plots.keysFor(r,selection.y,selection.precision).includes(selection.b))));
+    }
+    function render(focusKey, animate = true) {
+      observer?.disconnect();
+      const recordsOpen = host.querySelector('[data-records]')?.open;
+      const coverageOpen = host.querySelector('.hist-coverage')?.open;
+      const start = from || dates[0], end = to || dates[1];
+      const filtered = rows.filter(matches);
+      const number = filtered.length;
+      const offset = page * 20;
+      const fit = [...new Set(filtered.map(r=>r.day).filter(Boolean))].sort();
+      const invalid = start && end && start>end;
+      const plotRange = selection && view==='plot' ? [fit[0],fit.at(-1)] :
+        [[start,dates[0]].sort().at(-1),[end,dates[1]].sort()[0]];
+      const rank = groups => [...groups].sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
+      host.innerHTML = '<div class="hist-panel"><header class="hist-heading"><h2>' + text('title') + '</h2></header>' + navigation() +
+        '<div class="hist-filter-band">' + controls() + '</div>' +
+        (missingSources.length ? '<p role="status">' + text('missingArchives') + ' · ' + missingSources.map(k=>text(k)).join(', ') + '</p>' : '') +
+        (invalid ? '<p role="status">' + text('invalid') + '</p>' : '') +
+        analysisPanel(filtered,...plotRange,!invalid) +
+        '<details class="hist-coverage"' + (coverageOpen ? ' open' : '') + '><summary>' + text('coverage') + '</summary><p>' + sourceNames[source] + ' · ' + text(source+'Note') + '</p><p>' + text('archiveRange') + ' (UTC) · ' +
+        (dates.length ? dates.join(' — ') : '—') + '</p>' +
+        (source === 'us' && windows.length ? '<details><summary>' + text('windows') + '</summary>' + windows.map(w=>'<p>' + esc(w.join(' — ')) + '</p>').join('') + '</details>' : '') +
+        '<p>' + text('gap') + '</p></details>' +
+        '<strong aria-live="polite">' + text('records') + ' · ' + format(number) + '</strong>' +
+        (invalid ? '' : !number ? (view==='compare' ? '<p>' + text('noData') + '</p>' : '') :
+          '<p>' + text('overlap') + (['global','quake','gdacs'].includes(source) ?
+            ' <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/" target="_blank" rel="noopener noreferrer">Natural Earth ↗</a>' : '') + '</p><div class="hist-geo" tabindex="-1">' + geoMap(filtered) +
+          locationBars(rank(bins(filtered,r=>r.places)),number) + '</div>' +
+          '<details class="hist-records" data-records' + (recordsOpen ? ' open' : '') + '><summary>' +
+          text('records') + ' · ' + format(number) + '</summary>'  + filtered.slice(offset,offset+20).map((r,i)=>
+            '<details data-row="' + i + '"><summary><time>' + esc(r.day || '—') + '</time> ' + esc(r.title || r.type) + ' · ' +
+            esc(r.places.map(labels).join(', ')) + '</summary><div class="hist-detail"></div></details>').join('') +
+          '<div class="db-pager"><button data-hist="prev"' + (!page ? ' disabled' : '') + '>' + text('prev') + '</button>' +
+          (page+1) + ' / ' + Math.ceil(number/20) + '<button data-hist="next"' + (offset+20 >= number ? ' disabled' : '') + '>' + text('more') + '</button></div></details>') + '</div>';
+      if (animate) host.querySelectorAll('.hist-bars, .hist-map, .hist-plot').forEach(watchChart);
+      if (focusKey) {
+        const picker = '[data-filter="' + focusKey + '"]';
+        (host.querySelector(picker+':checked') || host.querySelector(picker))?.focus({preventScroll:true});
+      }
+      for (const el of host.querySelectorAll('[data-row]')) {
+        el.addEventListener('toggle', async () => {
+          if (!el.open) return;
+          const row = filtered[offset+Number(el.dataset.row)], detail = el.querySelector('.hist-detail');
+          try {
+            let record = row.detail;
+            if (row.feed === 'us') {
+              if (!cachedDays.has(row.day)) cachedDays.set(row.day,archiveFile('nws-history/'+row.day).catch(err=>{cachedDays.delete(row.day); throw err;}));
+              record = (await cachedDays.get(row.day)).find(r => r.id === row.id);
+              if (!record) throw Error('Missing message');
+            }
+            const summary = row.feed === 'us' ? record.description || record.headline :
+              row.feed === 'gdacs' ? record[0]?.description :
+              row.feed === 'china' ? record.alert.Area?.[0]?.Text : record.place;
+            const fields = document.createElement('details');
+            const heading = document.createElement('summary');
+            heading.textContent = text('raw');
+            const pre = document.createElement('pre');
+            pre.textContent = JSON.stringify(record,null,2);
+            fields.append(heading,pre);
+            detail.replaceChildren();
+            if (typeof summary === 'string' && summary) detail.append(document.createTextNode(summary));
+            else fields.open = true;
+            detail.append(fields);
+          } catch { detail.textContent = web('dataUnavailable'); }
+        });
+      }
+    }
+    async function load() {
+      observer?.disconnect();
+      const version = ++revision;
+      const key = source;
+      rows = []; map = null; windows = []; dates = []; page = 0;
+      host.innerHTML = '<p role="status">' + root.NDCore.T().loading + '</p>';
+      try {
+        let months = [];
+        if (key === 'quake' || key === 'gdacs') {
+          const manifest = await archiveFile('global-history/index').catch(() => ({}));
+          months = (manifest[key] || []).filter(m => /^\d{4}-\d{2}$/.test(m)).sort().reverse();
+        }
+        const sourceKeys = key === 'global' ? ['quake','gdacs'] : [key];
+        const worldwide = sourceKeys.some(k=>k==='quake' || k==='gdacs');
+        const maps = Promise.all([
+          key === 'us' ? null : json('assets/world-countries.geojson').catch(()=>null),
+          worldwide ? json('assets/database-regions.geojson').catch(()=>null) : null,
+          worldwide ? json('assets/database-waters.geojson').catch(()=>null) : null
+        ]);
+        const geography = maps.then(([world,regions,waters])=>locationIndex(world,regions,waters));
+        let covered = [];
+        const archives = await Promise.allSettled(sourceKeys.map(async kind => {
+          const path = batch ? 'global-history/' + kind + '-' + batch : filenames[kind];
+          let data = await archiveFile(path);
+          if (kind === 'us') {
+            covered = data.windows;
+            const shards = await Promise.all(Object.keys(data.months).sort().map(m => archiveFile('nws-history/'+m)));
+            data = shards.flatMap(shard => Object.values(shard).flat());
+          }
+          return normalize(kind,data,await geography);
+        }));
+        if (!host.isConnected || version !== revision) return;
+        missingSources = sourceKeys.filter((_,i)=>archives[i].status==='rejected');
+        if (missingSources.length === sourceKeys.length) throw Error('Archive unavailable');
+        const [world] = await maps;
+        archivedMonths = months;
+        map = world ? landPaths(world) : null;
+        rows = archives.flatMap(record=>record.status==='fulfilled' ? record.value : []).sort((a,b)=> (b.time || 0)-(a.time || 0));
+        for (const r of rows) r.day = Number.isFinite(r.time) ? dateKey(r.time) : '';
+        const dated = rows.filter(r => r.day);
+        dates = dated.length ? [dated.at(-1).day, dated[0].day] : [];
+        windows = covered || [];
+        render();
+      } catch {
+        if (host.isConnected && version === revision) host.innerHTML = '<p>' + web('dataUnavailable') + '</p>' + select('source',text('source'),options(archives,source,text)) + (batch ? ' <button data-hist="regular">' + text('currentArchive') + '</button>' : '') + ' <button data-hist="retry">↻</button>';
+        return;
+      }
+      if (key !== 'us') return;
+      try {
+        const geometry = await json('assets/us-states-map.json');
+        if (!host.isConnected || version !== revision) return;
+        map = geometry;
+        // Only insert the map; a delayed asset must preserve filters, focus, and open records.
+        const picker = host.querySelector('[data-filter="place"]');
+        if (picker && host.querySelector('.hist-geo')) {
+          const subset = rows.filter(matches);
+          host.querySelector('.hist-geo').insertAdjacentHTML('afterbegin',geoMap(subset));
+          watchChart(host.querySelector('.hist-map'));
+        }
+      } catch { /* The location list also works without map geometry. */ }
+    }
+    function trackDate(input) {
+      const key = input.dataset.filter;
+      if (key!=='from' && key!=='to') return false;
+      // Safari can commit a date as the Reset button receives focus. Keep the
+      // controls mounted through that input/change pair so the click is delivered.
+      draft[key] = input.value;
+      return true;
+    }
+    host.oninput = e => { trackDate(e.target); };
+    host.onchange = e => {
+      const key = e.target.dataset.filter, val = e.target.value;
+      if (!key || trackDate(e.target)) return;
+      page = 0;
+      if (key==='source' || key==='batch') {
+        if (key==='source') { source = val; batch = ''; }
+        else batch = val;
+        category = location = '';
+        selection = null;
+        sides.splice(0,sides.length,{place:'',type:''},{place:'',type:''});
+        load();
+        return;
+      }
+      if (key==='x') plotX = val;
+      if (key==='y') plotY = val;
+      if (key==='chart') plotType = val;
+      if (key==='mode') mode = val;
+      if (key==='type') category = val;
+      if (key==='place') location = val;
+      if (key==='compare-chart') compareType = val;
+      if (key==='compare-mode') compareMode = val;
+      if (key.startsWith('place-')) {
+        const side = sides[Number(key.slice(-1))];
+        side.place = val;
+        side.type = '';
+      }
+      if (key.startsWith('hazard-')) sides[Number(key.slice(-1))].type = val;
+      selection = null;
+      render(key);
+    };
+    host.onclick = e => {
+      const mark = e.target.closest('[data-plot-pick]');
+      if (mark) {
+        const {x,a,y,b,precision} = JSON.parse(mark.dataset.plotPick);
+        selection = {x,a,y,b,precision};
+        selectionLabel = [plotLabel(x,a),y === 'value' ? '' : plotLabel(y,b)].filter(Boolean).join(' · ');
+        page = 0;
+        render();
+        host.querySelector('[data-records] > summary')?.focus();
+        return;
+      }
+      const el = e.target.closest('[data-hist],[data-place]');
+      if (!el) return;
+      const action = el.dataset.hist || 'place', value = el.dataset.place || el.value;
+      if (action==='jump') {
+        const target = host.querySelector(value==='places' ? '.hist-geo' : '[data-records] > summary');
+        if (target) { target.focus({preventScroll:true}); target.scrollIntoView({block:'start'}); }
+        else host.querySelector('[aria-live]')?.scrollIntoView({block:'center'});
+        return;
+      }
+      if (action === 'regular') { batch = ''; load(); return; }
+      if (action === 'retry') { load(); return; }
+      if (action === 'prev') page--;
+      else if (action === 'next') page++;
+      else page = 0;
+
+      if (action==='view') view = value;
+      if (action==='apply-dates') applyDates();
+      if (action==='add-place' && sides.length < maxPlaces) sides.push({place:'',type:''});
+      if (action==='remove-place' && sides.length > 2) sides.splice(Number(value),1);
+      if (action==='reset-dates' || action==='reset') clearDates();
+      if (action==='place') location = value;
+      if (action==='hazard') category = category===value ? '' : value;
+      if (action==='reset') category = location = '';
+      if (['clear-plot','apply-dates','reset-dates','reset','place','hazard'].includes(action)) selection = null;
+      render(action==='add-place' ? 'place-'+(sides.length-1) : action==='hazard' ? 'type' : undefined, action!=='prev' && action!=='next');
+      if (action==='prev' || action==='next' || action==='place') host.querySelector('[data-records] > summary')?.focus();
+      else {
+        const button = '[data-hist="' + action + '"]' + (action==='view' ? '[value="' + value + '"]' : '');
+        host.querySelector(button)?.focus({preventScroll:true});
+      }
+    };
+    load();
+  }
+  function landPaths(data) {
+    return data.features.map(f => {
+      const d = polygons(f).flatMap(p => p.map(r => r.map(([x,y],i)=>(i?'L':'M')+Number(x)+','+(-Number(y))).join('')+'Z')).join('');
+      return '<path d="' + d + '"/>';
+    }).join('');
+  }
+  root.NDDatabaseHistory = {mount, unmount, title:() => text('title')};
+})(window);
